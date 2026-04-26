@@ -194,15 +194,26 @@ async function seed() {
     );
     const restId = inserted.rows[0].id;
 
-    // Clear stale menu (idempotent) before reinserting.
-    await pool.query("DELETE FROM menu_items WHERE restaurant_id = $1", [restId]);
+    // Remove only unreferenced menu items so existing orders are not broken.
+    await pool.query(
+      `DELETE FROM menu_items
+       WHERE restaurant_id = $1
+         AND id NOT IN (SELECT DISTINCT menu_item_id FROM order_items)`,
+      [restId],
+    );
 
     for (const m of r.menu) {
-      await pool.query(
-        `INSERT INTO menu_items (restaurant_id, name, description, price_cents, category, is_veg)
-         VALUES ($1,$2,$3,$4,$5,$6)`,
-        [restId, m.name, null, m.price * 100, m.cat, m.veg],
+      const exists = await pool.query(
+        "SELECT 1 FROM menu_items WHERE restaurant_id = $1 AND name = $2",
+        [restId, m.name],
       );
+      if (!exists.rows.length) {
+        await pool.query(
+          `INSERT INTO menu_items (restaurant_id, name, description, price_cents, category, is_veg)
+           VALUES ($1,$2,$3,$4,$5,$6)`,
+          [restId, m.name, null, m.price * 100, m.cat, m.veg],
+        );
+      }
     }
   }
 

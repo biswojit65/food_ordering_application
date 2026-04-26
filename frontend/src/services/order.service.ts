@@ -32,6 +32,12 @@ export const OrderService = {
       `${ApiPath.orders.root}${qs(opts as Record<string, unknown>)}`,
     ),
 
+  listAvailable: (opts: { page?: number; pageSize?: number } = {}) =>
+    request<Paginated<Order>>(
+      "GET",
+      `${ApiPath.orders.available}${qs(opts as Record<string, unknown>)}`,
+    ),
+
   get: (id: string) => request<OrderDetail>("GET", ApiPath.orders.one(id)),
 
   updateStatus: (id: string, status: OrderStatus) =>

@@ -173,6 +173,17 @@ export async function updateStatus(
   throw new ConflictError("Order is being updated by another actor. Retry.");
 }
 
+export async function getAvailable(opts: { page: number; pageSize: number }) {
+  const { items, total } = await repo.listAvailable(opts);
+  return {
+    items: items.map((o) => publicOrder(o)),
+    page: opts.page,
+    pageSize: opts.pageSize,
+    total,
+    totalPages: Math.max(1, Math.ceil(total / opts.pageSize)),
+  };
+}
+
 export async function cancel(userId: string, role: Role, orderId: string) {
   return updateStatus(userId, role, orderId, "cancelled");
 }

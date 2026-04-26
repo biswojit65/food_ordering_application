@@ -38,6 +38,7 @@ export const ApiPath = {
 
   orders: {
     root: "/orders",
+    available: "/orders/available",
     one: (id: string) => `/orders/${id}`,
     status: (id: string) => `/orders/${id}/status`,
     cancel: (id: string) => `/orders/${id}/cancel`,

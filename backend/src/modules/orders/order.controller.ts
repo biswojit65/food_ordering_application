@@ -41,6 +41,18 @@ orderRouter.get(
   }),
 );
 
+// Must be before /:id so Express doesn't match "available" as an id param.
+orderRouter.get(
+  "/available",
+  requireRole("delivery_partner", "admin"),
+  asyncHandler(async (req, res) => {
+    const page = Math.max(1, Number.parseInt(String(req.query.page ?? "1"), 10));
+    const pageSize = Math.min(50, Math.max(1, Number.parseInt(String(req.query.pageSize ?? "20"), 10)));
+    const out = await svc.getAvailable({ page, pageSize });
+    return ok(res, out);
+  }),
+);
+
 orderRouter.get(
   "/:id",
   asyncHandler(async (req, res) => {

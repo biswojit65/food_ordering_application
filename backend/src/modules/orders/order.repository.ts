@@ -159,6 +159,21 @@ export async function assignDeliveryPartner(orderId: string, partnerId: string):
   );
 }
 
+export async function listAvailable(opts: { page: number; pageSize: number }) {
+  const list = await query<OrderRow>(
+    `SELECT * FROM orders
+     WHERE status = 'ready_for_pickup' AND delivery_partner_id IS NULL
+     ORDER BY created_at ASC
+     LIMIT $1 OFFSET $2`,
+    [opts.pageSize, (opts.page - 1) * opts.pageSize],
+  );
+  const count = await query<{ c: number }>(
+    `SELECT COUNT(*)::int AS c FROM orders
+     WHERE status = 'ready_for_pickup' AND delivery_partner_id IS NULL`,
+  );
+  return { items: list.rows, total: count.rows[0]?.c ?? 0 };
+}
+
 export async function listForUser(
   userId: string,
   role: string,

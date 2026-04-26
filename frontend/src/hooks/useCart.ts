@@ -28,16 +28,33 @@ export function useAddToCart() {
       if (prev) {
         const next = structuredClone(prev) as Cart;
         const existing = next.items.find((i) => i.id === itemId);
-        if (existing) existing.qty += qty;
+        if (existing) {
+          existing.qty += qty;
+        } else {
+          // Stub the new line so the cart count updates immediately.
+          next.items.push({
+            id: itemId,
+            name: "",
+            priceCents: 0,
+            qty,
+            lineTotalCents: 0,
+            imageUrl: null,
+            isAvailable: true,
+          });
+        }
         qc.setQueryData<Cart>(QueryKey.cart(), next);
       }
       return { prev };
+    },
+    // Replace the stale optimistic entry with the authoritative server response —
+    // no separate invalidate/refetch, so there is no intermediate flash.
+    onSuccess: (data) => {
+      qc.setQueryData<Cart>(QueryKey.cart(), data);
     },
     onError: (err, _vars, ctx) => {
       if (ctx?.prev) qc.setQueryData(QueryKey.cart(), ctx.prev);
       toast.error((err as ApiError).message ?? "Could not add to cart");
     },
-    onSettled: () => qc.invalidateQueries({ queryKey: QueryKey.cart() }),
   });
 }
 

@@ -1,7 +1,7 @@
 "use client";
 import { useParams, useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { Clock, Plus, Star } from "lucide-react";
+import { Clock, Loader2, Plus, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -211,7 +211,9 @@ function MenuItemCard({
         <p className="mt-2 font-semibold">{formatCurrency(item.priceCents)}</p>
       </div>
       <Button size="sm" onClick={onAdd} disabled={!item.isAvailable || adding}>
-        <Plus className="h-4 w-4" />
+        {adding
+          ? <Loader2 className="h-4 w-4 animate-spin" />
+          : <Plus className="h-4 w-4" />}
         {item.isAvailable ? (adding ? "Adding…" : "Add") : "Sold out"}
       </Button>
     </div>

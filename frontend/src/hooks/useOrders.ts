@@ -17,6 +17,28 @@ export function useOrders(opts: { status?: OrderStatus; page?: number; pageSize?
   });
 }
 
+export function useAvailableOrders(opts: { page?: number; pageSize?: number } = {}) {
+  return useQuery({
+    queryKey: ["orders", "available", opts],
+    queryFn: () => OrderService.listAvailable(opts),
+    staleTime: 10 * 1000,
+    refetchInterval: 15 * 1000,
+  });
+}
+
+export function useClaimOrder() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => OrderService.claim(id),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["orders", "available"] });
+      qc.invalidateQueries({ queryKey: ["orders"] });
+      toast.success("Order claimed — head to the restaurant!");
+    },
+    onError: (e: ApiError) => toast.error(e.message),
+  });
+}
+
 export function useOrder(id: string | undefined) {
   const qc = useQueryClient();
   const { socket } = useSocket();

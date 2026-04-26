@@ -39,11 +39,22 @@ export function SiteHeader() {
 
         <nav className="hidden md:flex items-center gap-1 text-sm">
           <HeaderLink href="/" label="Home" active={pathname === "/"} />
-          <HeaderLink href="/restaurants" label="Restaurants" active={pathname?.startsWith("/restaurants") ?? false} />
-          {user && <HeaderLink href="/orders" label="Orders" active={pathname?.startsWith("/orders") ?? false} />}
-          {user?.role === "admin" && <HeaderLink href="/admin" label="Admin" active={pathname?.startsWith("/admin") ?? false} />}
-          {user?.role === "restaurant_owner" && <HeaderLink href="/owner" label="My Restaurant" active={pathname?.startsWith("/owner") ?? false} />}
-          {user?.role === "delivery_partner" && <HeaderLink href="/rider" label="Deliveries" active={pathname?.startsWith("/rider") ?? false} />}
+          {/* Restaurants is only relevant for customers and unauthenticated visitors */}
+          {(!user || user.role === "customer") && (
+            <HeaderLink href="/restaurants" label="Restaurants" active={pathname?.startsWith("/restaurants") ?? false} />
+          )}
+          {user?.role === "customer" && (
+            <HeaderLink href="/orders" label="Orders" active={pathname?.startsWith("/orders") ?? false} />
+          )}
+          {user?.role === "admin" && (
+            <HeaderLink href="/admin" label="Admin" active={pathname?.startsWith("/admin") ?? false} />
+          )}
+          {user?.role === "restaurant_owner" && (
+            <HeaderLink href="/owner" label="My Restaurant" active={pathname?.startsWith("/owner") ?? false} />
+          )}
+          {user?.role === "delivery_partner" && (
+            <HeaderLink href="/rider" label="Deliveries" active={pathname?.startsWith("/rider") ?? false} />
+          )}
         </nav>
 
         <div className="flex items-center gap-2">

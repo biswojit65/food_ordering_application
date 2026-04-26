@@ -3,6 +3,7 @@ import { ArrowRight, Clock, ShieldCheck, Sparkles, UtensilsCrossed } from "lucid
 import { Button } from "@/components/ui/button";
 import { FeaturedRestaurants } from "@/components/home/FeaturedRestaurants";
 import { HeroAnimations } from "@/components/home/HeroAnimations";
+import { HeroCta } from "@/components/home/HeroCta";
 
 export default function HomePage() {
   return (
@@ -27,16 +28,7 @@ export default function HomePage() {
                 Order from the best restaurants in your city and track every step in real time.
                 Hot food, zero guesswork.
               </p>
-              <div className="flex flex-wrap gap-3">
-                <Button asChild size="lg">
-                  <Link href="/restaurants">
-                    Browse restaurants <ArrowRight className="h-4 w-4" />
-                  </Link>
-                </Button>
-                <Button asChild size="lg" variant="outline">
-                  <Link href="/register">Create account</Link>
-                </Button>
-              </div>
+              <HeroCta />
 
               <div className="grid grid-cols-3 gap-4 pt-4 max-w-lg">
                 <Stat icon={<UtensilsCrossed className="h-4 w-4" />} value="2.5k+" label="Restaurants" />
